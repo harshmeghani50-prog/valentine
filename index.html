@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Test 💘</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #ff758f, #ffb3c6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  overflow: hidden;
+}
+
+/* 🌸 Animated background hearts */
+.bg-heart {
+  position: fixed;
+  bottom: -40px;
+  font-size: 20px;
+  opacity: 0.25;
+  animation: floatUp linear infinite;
+  z-index: 0;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0); }
+  to { transform: translateY(-120vh); }
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.card {
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(12px);
+  border-radius: 24px;
+  padding: 25px 20px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+  animation: fadeSlide 0.6s ease forwards;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border: none;
+  border-radius: 30px;
+  background: #ff4d6d;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+button:hover { background: #e63956; }
+button:active { transform: scale(0.95); }
+
+.hidden { display: none; }
+
+/* Popup */
+.popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.popup-box {
+  background: white;
+  color: #333;
+  padding: 22px;
+  border-radius: 22px;
+  text-align: center;
+  max-width: 300px;
+}
+
+/* Hearts confetti */
+.heart {
+  position: fixed;
+  top: -20px;
+  font-size: 18px;
+  animation: fall linear forwards;
+  z-index: 9;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh); opacity: 0; }
+}
+
+.signature {
+  margin-top: 18px;
+  padding: 12px;
+  background: #ff4d6d;
+  border-radius: 25px;
+  cursor: pointer;
+}
+
+.share-btn {
+  margin-top: 14px;
+  background: #ff85a1;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🌸 background hearts -->
+<script>
+for (let i = 0; i < 20; i++) {
+  const h = document.createElement("div");
+  h.className = "bg-heart";
+  h.innerHTML = "💖";
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.animationDuration = (12 + Math.random() * 10) + "s";
+  h.style.fontSize = (14 + Math.random() * 20) + "px";
+  document.body.appendChild(h);
+}
+</script>
+
+<div class="container">
+
+<div class="card" id="q1">
+  <h2>Question 1 💭</h2>
+  <p>In which year did we first meet?</p>
+  <button onclick="wrongQ1()">2018</button>
+  <button onclick="correctQ1()">2019</button>
+  <button onclick="wrongQ1()">2020</button>
+  <button onclick="wrongQ1()">2021</button>
+</div>
+
+<div class="card hidden" id="q2">
+  <h2>Question 2 💕</h2>
+  <p>Where do you want to go with me next time we meet?</p>
+  <button onclick="nextQ('q2','q3')">Home</button>
+  <button onclick="nextQ('q2','q3')">Gamezone</button>
+  <button onclick="nextQ('q2','q3')">Eat Outdoors</button>
+  <button onclick="nextQ('q2','q3')">I'll choose</button>
+</div>
+
+<div class="card hidden" id="q3">
+  <h2>Question 3 😏</h2>
+  <p>Miss me, miss me, now you gotta ___</p>
+  <button onclick="wrongQ3()">Hug me</button>
+  <button onclick="correctQ3()">Kiss me</button>
+  <button onclick="wrongQ3()">Call me</button>
+  <button onclick="wrongQ3()">Text me</button>
+</div>
+
+<div class="card hidden" id="q4">
+  <h2>Final Question 💘</h2>
+  <p>Will you be my Valentine?</p>
+  <button id="noBtn" onclick="noValentine()">No</button>
+  <button id="yesBtn" onclick="yesValentine()">Yes</button>
+</div>
+
+<div class="card hidden" id="contract">
+  <h2>💖 Valentine Agreement 💖</h2>
+  <p>
+    This certifies that you officially accept unlimited love,
+    teasing, kisses, protection, and a lifetime of us.
+    <br><br>
+    Signed with love,<br>
+    Your Valentine (Jaan) 💌
+  </p>
+  <div class="signature" onclick="rollAway()">✍️ Sign Here</div>
+  <button class="share-btn" onclick="shareMoment()">📸 Share This Moment</button>
+</div>
+
+</div>
+
+<div class="popup" id="popup">
+  <div class="popup-box" id="popupText"></div>
+</div>
+
+<script>
+let noCount = 0;
+let yesScale = 1;
+
+/* ⏱️ Popup now stays longer */
+function showPopup(text, cb) {
+  popupText.innerHTML = text;
+  popup.style.display = "flex";
+  setTimeout(() => {
+    popup.style.display = "none";
+    if (cb) cb();
+  }, 3700); // ⬅️ increased duration
+}
+
+function switchCard(hide, show) {
+  document.getElementById(hide).classList.add("hidden");
+  document.getElementById(show).classList.remove("hidden");
+}
+
+function heartConfetti() {
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerHTML = "💖";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.animationDuration = (2 + Math.random() * 2) + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 4000);
+  }
+}
+
+function correctQ1() {
+  heartConfetti();
+  showPopup("💖💖💖", () => switchCard("q1","q2"));
+}
+
+function wrongQ1() {
+  showPopup("My Jaan so close, yet so far. I’ll be collecting your punishment later, don’t you worry. 😉");
+}
+
+function nextQ(a,b) {
+  showPopup("Noted 📝", () => switchCard(a,b));
+}
+
+function correctQ3() {
+  heartConfetti();
+  showPopup("I’d Love to, my jaan 😘", () => switchCard("q3","q4"));
+}
+
+function wrongQ3() {
+  showPopup("Wrong answer ❌ That’s going on your permanent record, and the bail for this offense is going to be very, very naughty 🤤");
+}
+
+function noValentine() {
+  noCount++;
+  const noBtn = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+
+  yesScale += 0.15;
+  yesBtn.style.transform = `scale(${yesScale})`;
+
+  if (noCount === 1) {
+    noBtn.innerText = "Are you sure?";
+    showPopup("Think again 😌");
+  } else if (noCount === 2) {
+    noBtn.innerText = "Last chance";
+    showPopup("Careful now 😏");
+  } else if (noCount === 3) {
+    noBtn.innerText = "Say yes already 😤";
+    showPopup("At this point destiny is watching 👀");
+  } else {
+    heartConfetti();
+    showPopup("Decision overridden by Destiny 💘", () => {
+      switchCard("q4","contract");
+    });
+  }
+}
+
+function yesValentine() {
+  heartConfetti();
+  switchCard("q4","contract");
+}
+
+function rollAway() {
+  showPopup("🎉Yay! You're My Valentine!💌 Thank you for making my day Special 💕");
+}
+
+function shareMoment() {
+  if (navigator.share) {
+    navigator.share({
+      title: "Valentine 💖",
+      text: "I just signed the Valentine Agreement 💘",
+      url: window.location.href
+    });
+  } else {
+    showPopup("Take a screenshot and send it to me 😌📸");
+  }
+}
+</script>
+
+</body>
+</html>
